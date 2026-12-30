@@ -1,9 +1,5 @@
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format, addMonths, isBefore, isAfter, startOfDay } from "date-fns";
 
 export default function HomePage() {
@@ -16,7 +12,6 @@ export default function HomePage() {
   const maxDate = addMonths(today, 6);
 
   const [date, setDate] = useState<Date | undefined>(today);
-  const [showCalendar, setShowCalendar] = useState(false);
 
   const handleSelectDate = (selectedDate?: Date) => {
     if (
@@ -25,7 +20,6 @@ export default function HomePage() {
       !isAfter(selectedDate, maxDate)
     ) {
       setDate(selectedDate);
-      setShowCalendar(false);
     }
   };
 
@@ -82,41 +76,37 @@ export default function HomePage() {
         <p className="text-lg md:text-xl mb-6 max-w-2xl mx-auto">
           Our expertly crafted mock exams provide the closest experience to the real 11+ exam — giving your child the confidence, practice, and feedback they need to succeed.
         </p>
-        <Popover open={showCalendar} onOpenChange={setShowCalendar} modal={true}>
-          <PopoverTrigger asChild>
-            <Button
-              className="text-white bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-2xl text-lg"
-              onClick={() => setShowCalendar((prev) => !prev)}
-            >
-              {date ? `Book for ${format(date, "PPP")}` : "Book a Mock Exam"}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="center">
-            <Calendar
-              mode="single"
-              selected={date}
-              onSelect={handleSelectDate}
-              initialFocus
-              fromDate={today}
-              toDate={maxDate}
-            />
-          </PopoverContent>
-        </Popover>
+        <div className="flex flex-col items-center justify-center gap-2">
+          <label className="text-sm font-semibold text-gray-600">Pick an Exam Date:</label>
+          <input
+            type="date"
+            min={format(today, "yyyy-MM-dd")}
+            max={format(maxDate, "yyyy-MM-dd")}
+            value={date ? format(date, "yyyy-MM-dd") : ""}
+            onChange={(e) => handleSelectDate(e.target.value ? new Date(e.target.value) : undefined)}
+            className="text-gray-800 border-2 border-blue-600 bg-white hover:border-blue-700 px-6 py-3 rounded-2xl text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {date && (
+            <p className="text-sm text-blue-600 mt-2 font-medium">
+              Booking selected for: {format(date, "PPP")}
+            </p>
+          )}
+        </div>
       </section>
 
       {/* Features Section */}
       <section className="grid md:grid-cols-4 gap-6 py-12 px-6 bg-white">
-        {[{icon: "🎯", title: "Realistic Exam Simulation", text: "Designed to match GL, CEM, and ISEB formats. Timed like real exams. Uses OCR-scannable answer sheets."},
+        {[
+          {icon: "🎯", title: "Realistic Exam Simulation", text: "Designed to match GL, CEM, and ISEB formats. Timed like real exams. Uses OCR-scannable answer sheets."},
           {icon: "📊", title: "Instant, Insightful Feedback", text: "Same-day performance reports. Benchmarking. Topic-wise breakdowns."},
           {icon: "🏠", title: "Flexible Options", text: "Online or in-person exams. Multiple locations across the UK."},
-          {icon: "🧑‍🏫", title: "Expertly Created Content", text: "Written by experienced 11+ educators. Updated syllabus."}].map((feature, idx) => (
-          <Card key={idx} className="text-center p-4 shadow-sm">
-            <CardContent>
-              <div className="text-4xl mb-2" aria-hidden="true">{feature.icon}</div>
-              <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-              <p className="text-sm text-gray-600">{feature.text}</p>
-            </CardContent>
-          </Card>
+          {icon: "🧑‍🏫", title: "Expertly Created Content", text: "Written by experienced 11+ educators. Updated syllabus."}
+        ].map((feature, idx) => (
+          <div key={idx} className="text-center p-6 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+            <div className="text-4xl mb-2" aria-hidden="true">{feature.icon}</div>
+            <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+            <p className="text-sm text-gray-600">{feature.text}</p>
+          </div>
         ))}
       </section>
 
@@ -128,26 +118,17 @@ export default function HomePage() {
             <p className="mb-6 text-gray-700">
               Choose your exam format and secure your spot today. Whether online or in-person, your child will benefit from high-quality preparation.
             </p>
-            <Popover open={showCalendar} onOpenChange={setShowCalendar} modal={true}>
-              <PopoverTrigger asChild>
-                <Button
-                  className="bg-blue-600 text-white hover:bg-blue-700 px-5 py-3 rounded-xl text-base"
-                  onClick={() => setShowCalendar((prev) => !prev)}
-                >
-                  {date ? `Selected: ${format(date, "PPP")}` : "Pick a Date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="center">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={handleSelectDate}
-                  initialFocus
-                  fromDate={today}
-                  toDate={maxDate}
-                />
-              </PopoverContent>
-            </Popover>
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-semibold text-gray-700">Select Exam Date:</label>
+              <input
+                type="date"
+                min={format(today, "yyyy-MM-dd")}
+                max={format(maxDate, "yyyy-MM-dd")}
+                value={date ? format(date, "yyyy-MM-dd") : ""}
+                onChange={(e) => handleSelectDate(e.target.value ? new Date(e.target.value) : undefined)}
+                className="text-gray-800 border-2 border-blue-600 bg-white hover:border-blue-700 px-5 py-3 rounded-xl text-base max-w-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
           </div>
           <div className="bg-white p-6 rounded-2xl shadow-md">
             <h3 className="text-xl font-semibold mb-3">Why Book Now?</h3>
@@ -165,17 +146,17 @@ export default function HomePage() {
       <section className="py-12 px-6 bg-gray-50 text-center">
         <h2 className="text-3xl font-bold mb-8">How It Works</h2>
         <div className="flex flex-col md:flex-row justify-center gap-8">
-          <div className="bg-white rounded-2xl p-6 shadow-md w-full md:w-1/4">
+          <div className="bg-white rounded-2xl p-6 shadow-md w-full md:w-1/4 text-center">
             <h3 className="text-xl font-semibold mb-2">Step 1: Book</h3>
-            <p className="text-gray-600">Choose your exam format (online or in-person), select the date and time that suits you, and confirm your booking easily through our streamlined system. Payment can be made securely online during booking.</p>
+            <p className="text-gray-600 text-sm">Choose your exam format (online or in-person), select the date and time that suits you, and confirm your booking easily through our streamlined system. Payment can be made securely online during booking.</p>
           </div>
-          <div className="bg-white rounded-2xl p-6 shadow-md w-full md:w-1/4">
+          <div className="bg-white rounded-2xl p-6 shadow-md w-full md:w-1/4 text-center">
             <h3 className="text-xl font-semibold mb-2">Step 2: Take Exam</h3>
-            <p className="text-gray-600">Your child attends the mock exam on the booked date. The exam is proctored, timed, and follows official board standards to ensure real-world experience. Online exams are taken via our secure testing platform.</p>
+            <p className="text-gray-600 text-sm">Your child attends the mock exam on the booked date. The exam is proctored, timed, and follows official board standards to ensure real-world experience. Online exams are taken via our secure testing platform.</p>
           </div>
-          <div className="bg-white rounded-2xl p-6 shadow-md w-full md:w-1/4">
+          <div className="bg-white rounded-2xl p-6 shadow-md w-full md:w-1/4 text-center">
             <h3 className="text-xl font-semibold mb-2">Step 3: Get Feedback</h3>
-            <p className="text-gray-600">Receive detailed reports including scores, question-level analysis, time efficiency, and benchmarking against peers. These insights help focus preparation where it's needed most.</p>
+            <p className="text-gray-600 text-sm">Receive detailed reports including scores, question-level analysis, time efficiency, and benchmarking against peers. These insights help focus preparation where it's needed most.</p>
           </div>
         </div>
       </section>
@@ -185,12 +166,10 @@ export default function HomePage() {
         <h2 className="text-3xl font-bold mb-6">What Parents Say</h2>
         <div className="grid md:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="shadow">
-              <CardContent className="p-6">
-                <p className="text-gray-700 italic">“The mock exams helped my child feel much more prepared. The feedback was incredibly useful!”</p>
-                <p className="text-sm font-semibold mt-4">– Parent {i}</p>
-              </CardContent>
-            </Card>
+            <div key={i} className="bg-white p-6 rounded-xl border border-gray-150 shadow">
+              <p className="text-gray-700 italic">“The mock exams helped my child feel much more prepared. The feedback was incredibly useful!”</p>
+              <p className="text-sm font-semibold mt-4">– Parent {i}</p>
+            </div>
           ))}
         </div>
       </section>
